@@ -7,6 +7,7 @@ dist/
 .env.local
 
 # Local agent/tooling state — not part of the project distribution.
-.claude/
-.claude-flow/
-.rtk/
+# Anchored to repo root so kit/repo/.claude/ (template content) isn't excluded.
+/.claude/
+/.claude-flow/
+/.rtk/
