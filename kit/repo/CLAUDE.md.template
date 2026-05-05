@@ -1,0 +1,52 @@
+# Project rules for Claude Code
+
+This is the code repo for **__PROJECT_NAME__**. The knowledge pipeline is active here.
+
+## Project commands
+
+| Task | Command |
+|---|---|
+| Install | `__INSTALL_COMMAND__` |
+| Dev / run | `__DEV_COMMAND__` |
+| Test | `__TEST_COMMAND__` |
+| Lint | `__LINT_COMMAND__` |
+
+## Knowledge pipeline coordination
+
+Every commit you make to this repo automatically triggers documentation generation in the project's Obsidian vault. The post-commit hook calls `kp enqueue <sha>`; a background drain processes the queue.
+
+**You don't need to think about this most of the time.** The pipeline runs whether you do anything special or not.
+
+When durable knowledge comes up *during* a session and isn't suitable to commit:
+
+```bash
+# Research findings
+echo "the body" | kp save-note --type research --title "JWT refresh edge cases" --stdin-body
+
+# Manual decisions (separate from auto-generated ADRs)
+echo "We use rotating refresh tokens." | kp save-note --type decision --title "Rotating refresh tokens" --stdin-body
+
+# Code snippets
+echo '`curl -H "Authorization: Bearer $TOKEN" ...`' | kp save-note --type snippet --title "Bearer curl" --stdin-body
+
+# Writing drafts (article-length pieces destined for a blog or docs site)
+echo "Article body..." | kp save-note --type writing --title "Why X over Y" --stdin-body
+```
+
+When the session ends, a SessionEnd hook captures a stub session summary into the vault automatically.
+
+## Code-knowledge graph
+
+This project uses **GitNexus** to maintain a structural map of the codebase. After every commit GitNexus indexes the diff and updates its graph. Phase 2 of the pipeline reads from GitNexus to populate `Architecture/Components/*.md` notes.
+
+When you need to understand the codebase before broad changes:
+- Check `Architecture/Components/*.md` in the vault for human-readable component summaries
+- Use the GitNexus MCP tools (`query`, `cypher`, `detect_changes`) for live graph queries
+
+Don't manually map out the architecture — let GitNexus + the pipeline produce that map.
+
+## Things to avoid
+
+- Don't add files inside the vault's pipeline-owned folders (`Commits/`, `Architecture/`, `Decisions/ADR-*.md`, etc.). Use `kp save-note` for manual additions.
+- Don't manually edit the SQLite databases under `<vault>/.kp/`.
+- Don't commit `graphify-out/` or `.gitnexus/` from the repo.

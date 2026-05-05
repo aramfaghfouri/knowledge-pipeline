@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.kp/
+*.log
+.DS_Store
+.env
+.env.local
+
+# Local agent/tooling state — not part of the project distribution.
+.claude/
+.claude-flow/
+.rtk/

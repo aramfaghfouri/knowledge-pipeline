@@ -1,0 +1,68 @@
+# Vault rules for AI agents
+
+You are reading the Obsidian vault for **__PROJECT_NAME__**. This file tells you how the vault is structured and how to read it.
+
+## What this vault is
+
+A long-term knowledge base for the project. Written to by two coordinated systems plus humans:
+
+| Folder | Owner | Purpose |
+|---|---|---|
+| `01 Projects/<P>/Commits/` | **Pipeline (Curator)** | One auto-generated note per code commit |
+| `01 Projects/<P>/Architecture/Components/` | **Pipeline** | One auto-generated note per logical code component |
+| `01 Projects/<P>/Decisions/ADR-*.md` | **Pipeline** | Auto-detected architectural decisions |
+| `01 Projects/<P>/Risks/` | **Pipeline** | Auto-flagged risks |
+| `01 Projects/<P>/Dependencies/` | **Pipeline** | Auto-tracked deps |
+| `01 Projects/<P>/Trail.md` | **Pipeline** | Per-project temporal narrative, regenerated each commit |
+| `01 Projects/<P>/Research/` | **`kp save-note`** | Manual research notes from Claude Code sessions |
+| `01 Projects/<P>/Meetings/` | **`kp save-note`** | Meeting notes |
+| `01 Projects/<P>/Snippets/` | **`kp save-note`** | Code snippets and references |
+| `01 Projects/<P>/Decisions/Manual/` | **`kp save-note`** | Human-authored decisions (separate from auto-generated ADRs) |
+| `01 Projects/<P>/Scratch/` | **Human / `kp save-note`** | Working notes |
+| `00 Inbox/Session Summaries/` | **`kp session-summary` hook** | Per-session stubs from Claude Code |
+| `00 Inbox/AI Captures/` | **Human** | Drag-drop captures |
+| `00 Inbox/Pipeline Failures/` | **Pipeline** | Failure notes (gitignored, for diagnostics) |
+| `02 Concepts/` | **Human** | Curated evergreen notes |
+| `03 Sources/` | **Human** | Papers, PDFs, references |
+| `04 Dashboards/` | **Pipeline + Human** | Project state dashboards |
+| `05 Writing/` | **Human / `kp save-note --type writing`** | Publishable content |
+| `90 Templates/` | **Human** | Obsidian template plugin sources |
+| `99 Archive/` | **Human** | Dead material |
+
+## Two layers of project knowledge
+
+The vault carries project knowledge in two distinct layers. You should be aware of both because they answer different kinds of questions:
+
+### Layer 1 — current state (queryable)
+
+The metadata index at `.kp/metadata.sqlite` and the note frontmatter capture **what is true right now**:
+- Which components exist
+- What the most recent commit touched
+- What ADRs are active vs superseded
+- Which notes link to which
+
+Use this layer when you need to answer: "What is X?", "Where is Y?", "Show me notes of type Z linked to W."
+
+### Layer 2 — temporal narrative (storied)
+
+The vault's own git history captures **how we got here**. Each pipeline commit is `kp: <code-sha7> <subject>`, so vault git has a clear causal arrow from each code commit to exactly one bundle of vault changes.
+
+The `Trail.md` note in each project folder is a derived view of layer 2: per-project, last 30 days, regenerated on each commit. Read it for orientation when joining the project.
+
+For older history, run `git log` directly in the vault root.
+
+Use this layer when you need to answer: "How did we end up with X?", "When did Y change?", "What was the rationale before the latest decision?".
+
+## How to read this vault
+
+1. **Starting fresh on the project:** start at `01 Projects/__PROJECT_NAME__/Trail.md`. It shows the last 30 days of activity. Skim a few `Commits/*.md` for narrative; skim `Architecture/Components/*.md` for the system shape.
+2. **Looking for the latest state:** read `04 Dashboards/__PROJECT_NAME__-state.md` (Phase 5) or query the metadata index.
+3. **Tracing why something is the way it is:** find the relevant `Architecture/Components/*.md` or `Decisions/ADR-*.md`, then follow `[[wikilinks]]` and check vault git history for older context.
+4. **Understanding session-driven work that didn't end in a commit:** look at `00 Inbox/Session Summaries/`.
+
+## Things to NOT do
+
+- Don't manually edit pipeline-owned notes. Curator regenerates them; your edits will be overwritten.
+- Don't create files in `Commits/`, `Architecture/`, `Risks/`, `Dependencies/`, or `Decisions/ADR-*.md`. Use `kp save-note` for manual additions.
+- Don't reorganize the folder structure. The pipeline depends on these paths.
+- Don't commit `.kp/` (it's gitignored — pipeline's own state).

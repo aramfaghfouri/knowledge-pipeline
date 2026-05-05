@@ -1,0 +1,105 @@
+# vault-pipeline.toml — copy to your code repo root and edit.
+# This is the single source of truth for the Knowledge Pipeline's glue config.
+# Tool-native configs (.gitnexus/, .rtk/, ruflo) live with their tools.
+
+[project]
+# REQUIRED: edit these. `kp doctor` refuses to run until they're changed.
+name = "CHANGEME-ProjectName"
+slug = "changeme-project-slug"
+
+[vault]
+# REQUIRED: absolute path to your Obsidian vault root.
+# `kp doctor` refuses to run until this is changed and the path exists.
+path = "/CHANGEME/absolute/path/to/your/obsidian/vault"
+# Relative path inside the vault for this project's notes.
+project_folder = "01 Projects/CHANGEME-ProjectName"
+# Optional: git remote for vault-side push.
+vault_repo_remote = ""
+
+[pipeline]
+queue_path = "~/.knowledge-pipeline/queue.jsonl"
+queue_max_depth = 20
+worker_timeout_seconds = 300
+auditor_every_n_commits = 10
+
+[pipeline.indexing]
+# How long Sentinel waits for GitNexus's index-ready signal before failing.
+# Phase 1: GitNexus is not used; this is wired but inert.
+gitnexus_index_ready_timeout_seconds = 30
+
+[pipeline.idempotency]
+memoization_backend = "sqlite"     # "sqlite" | "ruflo"
+memoization_ttl_days = 365
+
+[pipeline.failure]
+staging_dir = "~/.knowledge-pipeline/staging"
+failure_notes_path = "00 Inbox/Pipeline Failures"
+
+[gitnexus]
+# Phase 2+: GitNexus is a blocking dependency. Reader waits for index-ready
+# for the current SHA up to this many seconds; on timeout, fail-loud and
+# dead-letter on the second attempt. "stub" endpoint = test mode.
+endpoint = "stub"
+index_ready_timeout_seconds = 30
+max_wait_retries = 2
+
+[budgets]
+# Per-agent token budgets; enforced in Phase 2+.
+sentinel_tokens = 10000
+gitnexus_reader_tokens = 8000
+impact_mapper_tokens = 12000
+change_narrator_tokens = 30000
+decision_archaeologist_tokens = 15000
+overflow_strategy = "summarize-then-hunk"
+
+[agents]
+# Phase 2+: each agent specifies model + prompt path.
+# Per locked decision #14A: Sonnet for reasoning/prose, Haiku for routine binary classification.
+
+[agents.impact_mapper]
+model = "claude-sonnet-4-6"
+prompt = "agents/impact_mapper.md"
+max_retries = 3
+temperature = 0
+
+[agents.change_narrator]
+model = "claude-sonnet-4-6"
+prompt = "agents/change_narrator.md"
+max_retries = 3
+temperature = 0.2
+
+# Decision Archaeologist runs in two passes:
+#   1. Haiku detect-pass: "is this commit ADR-worthy?" (cheap binary classification)
+#   2. Sonnet draft-pass: ~20% of commits that pass detect (full reasoning)
+# We model the draft-pass agent here; the detect-pass is configured inline.
+[agents.decision_archaeologist]
+model = "claude-sonnet-4-6"
+prompt = "agents/decision_archaeologist.md"
+max_retries = 3
+temperature = 0
+draft_confidence_threshold = 0.7
+
+[agents.vault_auditor]
+model = "claude-sonnet-4-6"
+prompt = "agents/vault_auditor.md"
+
+# Eval agents (decision #11A) — used by `kp eval` for vault completeness scoring.
+# Both pass through the same retry/tool-use machinery as the production agents.
+[agents.eval_answerer]
+model = "claude-sonnet-4-6"
+prompt = "eval_answerer.md"
+max_retries = 2
+temperature = 0
+max_tokens = 4096
+
+[agents.eval_grader]
+model = "claude-sonnet-4-6"
+prompt = "eval_grader.md"
+max_retries = 2
+temperature = 0
+max_tokens = 2048
+
+[testing]
+fixtures_path = "tests/fixtures"
+eval_cron = "0 2 * * *"
+eval_grader_model = "claude-sonnet-4-6"

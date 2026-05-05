@@ -1,0 +1,13 @@
+# Pipeline state — SQLite databases live in the vault root but aren't vault content.
+.kp/
+
+# Obsidian's per-machine workspace state.
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# Pipeline failure notes — diagnostics, not history. Regenerate on need.
+00 Inbox/Pipeline Failures/
+
+# OS noise.
+.DS_Store
+Thumbs.db

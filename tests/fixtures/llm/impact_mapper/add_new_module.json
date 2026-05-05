@@ -1,0 +1,40 @@
+{
+  "agent": "impact_mapper",
+  "test_name": "add_new_module",
+  "recorded_at": "2026-05-04T16:00:00Z",
+  "_note": "Hand-crafted fixture (not yet recorded against real API). Replace via `pnpm record:fixtures` once Phase 2 ships to prod.",
+  "entries": [
+    {
+      "expect": { "model": "claude-sonnet-4-6", "messages_count": 1 },
+      "response": {
+        "id": "msg_fixture_im_01",
+        "role": "assistant",
+        "model": "claude-sonnet-4-6",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_fixture_01",
+            "name": "respond_with_structured_output",
+            "input": {
+              "affected_components": [
+                {
+                  "purpose_label": "auth-token-verification",
+                  "existing_match": null,
+                  "summary": "Introduces a verify(token) function as the entry point for token-based authentication.",
+                  "touched_paths": ["src/auth.py"],
+                  "severity": 0.5
+                }
+              ],
+              "blast_radius_score": 0.2,
+              "risk_level": "low",
+              "headline": "Add token verification entry point",
+              "notes": "First-cut implementation. The signature is minimal so future commits can extend it (e.g. with audience claims) without breaking callers."
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": { "input_tokens": 850, "output_tokens": 180 }
+      }
+    }
+  ]
+}

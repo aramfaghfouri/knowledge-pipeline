@@ -1,0 +1,30 @@
+{
+  "agent": "change_narrator",
+  "test_name": "add_new_module",
+  "recorded_at": "2026-05-04T16:00:00Z",
+  "_note": "Hand-crafted fixture (not yet recorded against real API). Replace via `pnpm record:fixtures` once Phase 2 ships to prod.",
+  "entries": [
+    {
+      "expect": { "model": "claude-sonnet-4-6", "messages_count": 1 },
+      "response": {
+        "id": "msg_fixture_cn_01",
+        "role": "assistant",
+        "model": "claude-sonnet-4-6",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_fixture_02",
+            "name": "respond_with_structured_output",
+            "input": {
+              "headline": "Introduce token verification",
+              "body": "The commit added a `verify(token)` function in `src/auth.py` that establishes the entry point for token-based authentication. The signature is intentionally minimal: a single token argument with no options bag. This keeps the surface small while leaving room for future commits to extend the verifier with audience claims, expiration windows, or signature algorithm hints. No callers existed at the time of the commit; this is foundation for downstream wiring.",
+              "suggested_links": []
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": { "input_tokens": 720, "output_tokens": 220 }
+      }
+    }
+  ]
+}

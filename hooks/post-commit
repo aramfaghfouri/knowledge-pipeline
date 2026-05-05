@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Knowledge Pipeline post-commit hook (Node/TS edition).
+#
+# Install:
+#   cp hooks/post-commit .git/hooks/post-commit
+#   chmod +x .git/hooks/post-commit
+#
+# Behavior:
+#   - Reads the just-committed SHA via `git rev-parse HEAD`.
+#   - Calls `kp enqueue <sha>` to append to the pipeline queue.
+#   - Detaches via `nohup ... &` so git itself never blocks.
+#   - Triggers `kp drain` in the background to process the queue.
+#
+# Phase 1: drain runs synchronously in the background. Phase 4 will
+# replace this with a long-running daemon and a much smaller hook.
+
+set -e
+
+SHA="$(git rev-parse HEAD)"
+REPO="$(git rev-parse --show-toplevel)"
+
+# Find the kp executable. Prefer the global bin; fall back to npx.
+KP_BIN="$(command -v kp || true)"
+if [ -z "$KP_BIN" ]; then
+    if command -v npx >/dev/null 2>&1; then
+        KP_BIN="npx --no-install knowledge-pipeline"
+    else
+        echo "knowledge-pipeline: 'kp' not on PATH and npx unavailable; skipping." >&2
+        exit 0
+    fi
+fi
+
+# Enqueue synchronously (cheap; just appends a line).
+$KP_BIN enqueue "$SHA" --repo "$REPO" >/dev/null 2>&1 || {
+    echo "knowledge-pipeline: enqueue failed for $SHA" >&2
+}
+
+# Drain in the background so we never block the user's git command.
+LOG_DIR="${HOME}/.knowledge-pipeline/logs"
+mkdir -p "$LOG_DIR"
+LOG_FILE="${LOG_DIR}/drain-$(date -u +%Y%m%d).log"
+
+nohup $KP_BIN drain >>"$LOG_FILE" 2>&1 </dev/null &
+
+exit 0

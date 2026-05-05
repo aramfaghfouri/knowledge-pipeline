@@ -1,0 +1,30 @@
+{
+  "agent": "decision_archaeologist_detect",
+  "test_name": "add_new_module",
+  "recorded_at": "2026-05-04T16:00:00Z",
+  "_note": "Hand-crafted fixture. Most commits are not ADR-worthy; this fixture represents that common case.",
+  "entries": [
+    {
+      "expect": { "model": "claude-haiku-4-5", "messages_count": 1 },
+      "response": {
+        "id": "msg_fixture_da_01",
+        "role": "assistant",
+        "model": "claude-haiku-4-5",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_fixture_03",
+            "name": "respond_with_structured_output",
+            "input": {
+              "is_decision": false,
+              "confidence": 0.15,
+              "rationale": "Foundational addition without clear architectural choice; no alternatives weighed in the commit message."
+            }
+          }
+        ],
+        "stop_reason": "tool_use",
+        "usage": { "input_tokens": 320, "output_tokens": 60 }
+      }
+    }
+  ]
+}
