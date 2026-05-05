@@ -91,6 +91,23 @@ project_folder = "01 Projects/MyProject"
 
 Anything else can stay at defaults until later.
 
+## Step 3.5 — Make the vault a git repo
+
+The pipeline auto-commits to the vault after every note write — that's how the **Trail.md** narrative is derived (it reads the vault's `git log`) and how `kp replay` produces a byte-identical history. If the vault directory isn't a git repo, the pipeline silently skips its commit step and you lose the trail.
+
+```bash
+cd /abs/path/to/vault
+git init -q
+git config user.email "kp@local"
+git config user.name "knowledge-pipeline"
+
+# Commit the kit scaffolding from Step 2 so the first kp run starts from a clean baseline.
+git add .
+git commit -q -m "vault: initial kit scaffolding"
+```
+
+If the vault is already a git repo (e.g., you sync it via Obsidian Git or a GitHub remote), you don't need to do anything — the pipeline will just add commits to the existing history.
+
 ## Step 4 — Decide on Phase 2 configuration
 
 There are two modes:
